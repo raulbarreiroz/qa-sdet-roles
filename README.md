@@ -1,2 +1,1 @@
-# qa-sdet-roles
-Learning repository for QA / SDET roles by seniority level
+Learning repository for QA / SDET. Check out the junior, semi-senior, and senior branches for specific level content.
