@@ -1,0 +1,56 @@
+name: qa-framework
+
+on:
+  pull_request:
+  push:
+    branches: [semi-senior, main]
+
+jobs:
+  api-cases:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - name: Start stub API
+        run: |
+          python3 - <<'PY'
+          from http.server import BaseHTTPRequestHandler, HTTPServer
+          import json
+          class H(BaseHTTPRequestHandler):
+              def do_GET(self):
+                  if self.path.startswith('/books'):
+                      body = {"items": [{"title": "Dune", "isbn": "978"}]}
+                  elif self.path == '/healthz':
+                      body = {"status": "ok"}
+                  else:
+                      self.send_response(404); self.end_headers(); return
+                  data = json.dumps(body).encode()
+                  self.send_response(200)
+                  self.send_header('content-type', 'application/json')
+                  self.end_headers(); self.wfile.write(data)
+              def do_POST(self):
+                  self.send_response(401); self.end_headers()
+              def log_message(self, *args): pass
+          HTTPServer(('127.0.0.1', 4000), H).serve_forever()
+          PY &
+          sleep 1
+      - run: npm run test:smoke
+        env:
+          API_URL: http://127.0.0.1:4000
+
+  k6-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install k6
+        run: |
+          sudo gpg -k
+          sudo gpg --no-default-keyring --keyring /usr/share/keyrings/k6-archive-keyring.gpg --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys C5AD17C747E4794030CB1F1DCCA4A3D5EE4DBE87
+          echo "deb [signed-by=/usr/share/keyrings/k6-archive-keyring.gpg] https://dl.k6.io/deb stable main" | sudo tee /etc/apt/sources.list.d/k6.list
+          sudo apt-get update && sudo apt-get install -y k6
+      - name: Run k6 (short)
+        run: k6 run -e BASE_URL=https://test.k6.io -e VUS=5 -e HOLD=10s load/library_browse.js

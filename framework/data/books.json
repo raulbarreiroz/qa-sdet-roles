@@ -1,0 +1,28 @@
+{
+  "cases": [
+    {
+      "id": "books-list",
+      "suite": "smoke",
+      "method": "GET",
+      "path": "/books",
+      "expectStatus": 200,
+      "expectBodyIncludes": "items"
+    },
+    {
+      "id": "books-search-dune",
+      "suite": "regression",
+      "method": "GET",
+      "path": "/books?q=Dune",
+      "expectStatus": 200,
+      "expectBodyIncludes": "Dune"
+    },
+    {
+      "id": "health",
+      "suite": "smoke",
+      "method": "GET",
+      "path": "/healthz",
+      "expectStatus": 200,
+      "expectBodyIncludes": "ok"
+    }
+  ]
+}

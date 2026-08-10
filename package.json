@@ -1,0 +1,13 @@
+{
+  "name": "library-qa-framework",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node framework/runner.mjs",
+    "test:smoke": "node framework/runner.mjs --suite smoke"
+  },
+  "dependencies": {
+    "js-yaml": "^4.1.0",
+    "zod": "^3.24.1"
+  }
+}

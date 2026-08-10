@@ -1,0 +1,14 @@
+cases:
+  - id: loan-requires-auth
+    suite: regression
+    method: POST
+    path: /loans
+    expectStatus: 401
+    jsonBody:
+      bookId: book_dune
+      memberId: mem_1
+  - id: members-me-unauthorized
+    suite: smoke
+    method: GET
+    path: /members/me
+    expectStatus: 401
