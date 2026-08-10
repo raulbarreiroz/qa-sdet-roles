@@ -1,0 +1,19 @@
+name: pr-quality
+
+on:
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Placeholder — wire Semgrep when org token available
+        run: echo "See security/SAST_PR.md for the real SAST steps"
+      - name: Lint markdown checklists present
+        run: |
+          test -f quality-gates/CHECKLIST.md
+          test -f security/SAST_PR.md
